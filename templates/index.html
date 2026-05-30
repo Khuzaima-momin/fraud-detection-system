@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fraud Detection System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="container">
+        <div class="card-header">
+            <div class="shield-icon">🛡️</div>
+            <h1>Fraud Detection System</h1>
+            <p class="subtitle">Enterprise Real-Time Transaction Analytics</p>
+        </div>
+
+        <form action="/predict" method="POST" id="fraudForm">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="step">Simulation Step</label>
+                    <input type="number" id="step" name="step" placeholder="e.g., 1" required min="1">
+                </div>
+
+                <div class="form-group">
+                    <label for="type">Transaction Type</label>
+                    <select id="type" name="type" required>
+                        <option value="" disabled selected>Select Type</option>
+                        <option value="PAYMENT">PAYMENT</option>
+                        <option value="TRANSFER">TRANSFER</option>
+                        <option value="CASH_OUT">CASH_OUT</option>
+                        <option value="DEBIT">DEBIT</option>
+                        <option value="CASH_IN">CASH_IN</option>
+                    </select>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="amount">Transaction Amount ($)</label>
+                    <input type="number" id="amount" step="0.01" name="amount" placeholder="0.00" required min="0">
+                </div>
+
+                <div class="form-group">
+                    <label for="oldbalanceOrg">Origin Old Balance</label>
+                    <input type="number" id="oldbalanceOrg" step="0.01" name="oldbalanceOrg" placeholder="0.00" required min="0">
+                </div>
+
+                <div class="form-group">
+                    <label for="newbalanceOrig">Origin New Balance</label>
+                    <input type="number" id="newbalanceOrig" step="0.01" name="newbalanceOrig" placeholder="0.00" required min="0">
+                </div>
+
+                <div class="form-group">
+                    <label for="oldbalanceDest">Destination Old Balance</label>
+                    <input type="number" id="oldbalanceDest" step="0.01" name="oldbalanceDest" placeholder="0.00" required min="0">
+                </div>
+
+                <div class="form-group">
+                    <label for="newbalanceDest">Destination New Balance</label>
+                    <input type="number" id="newbalanceDest" step="0.01" name="newbalanceDest" placeholder="0.00" required min="0">
+                </div>
+            </div>
+
+            <button type="submit" id="submitBtn">
+                <span class="btn-text">Analyze Transaction</span>
+                <div class="spinner hidden"></div>
+            </button>
+        </form>
+
+        {% if result %}
+        <div class="result-container {% if 'Fraud' in result or (probability|default(0)|float) > 50 %}danger{% else %}success{% endif %}">
+            <div class="result-header">
+                <h2>Analysis Result: {{ result }}</h2>
+            </div>
+            <div class="probability-badge">
+                <span>Fraud Risk Score:</span>
+                <strong id="riskScore">{{ probability|default(0) }}%</strong>
+            </div>
+            <div class="meter-bg">
+                <div class="meter-fill" data-percentage="{{ probability|default(0) }}"></div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
